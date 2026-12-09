@@ -4,7 +4,7 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from traffic_data.detection import CHECKPOINT
+from traffic_data.detection import CHECKPOINT, SPECIALIST_CHECKPOINT
 from traffic_data.photo_api import router
 
 
@@ -27,8 +27,9 @@ def create_app(frontend_origins=None):
     @app.get('/api/health')
     def health():
         """서버 응답과 학습 모델 파일 존재 여부 확인 기능."""
-        return {'status': 'ok', 'model': 'YOLO11n', 'model_available': CHECKPOINT.is_file(),
-                'target': os.getenv('PHOTO_MODEL_TARGET', '아스팔트 도로파임'), 'version': '1.1.0'}
+        return {'status': 'ok', 'model': 'YOLO11n', 'model_available': CHECKPOINT.is_file() and SPECIALIST_CHECKPOINT.is_file(),
+                'general_model_available': CHECKPOINT.is_file(), 'specialist_model_available': SPECIALIST_CHECKPOINT.is_file(),
+                'target': os.getenv('PHOTO_MODEL_TARGET', '일반사진 4종 / 특수촬영 도로파임'), 'version': '1.1.0'}
 
     return app
 

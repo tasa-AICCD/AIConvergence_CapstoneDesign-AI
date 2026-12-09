@@ -9,6 +9,7 @@
 !src/traffic_data/api.py
 !src/traffic_data/photo_api.py
 !src/traffic_data/detection.py
+!src/traffic_data/photo_profile.py
 !scripts/
 !scripts/run_api.py
 !models/

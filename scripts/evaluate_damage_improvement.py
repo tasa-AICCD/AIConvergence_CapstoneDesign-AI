@@ -42,6 +42,7 @@ def main():
     parser.add_argument('--split',choices=['val','test'],default='val')
     parser.add_argument('--threshold',type=float)
     parser.add_argument('--with-ap',action='store_true')
+    parser.add_argument('--min-precision',type=float)
     args=parser.parse_args()
     if args.split=='test' and args.threshold is None:
         raise ValueError('Freeze threshold on validation before test evaluation')
@@ -70,10 +71,10 @@ def main():
     (out/f'{args.split}_predictions.json').write_text(json.dumps(records),encoding='utf-8')
     thresholds=[args.threshold] if args.threshold is not None else [.1,.15,.2,.25,.3,.4,.5]
     points=[score_classes(records,t) for t in thresholds]
-    eligible=[r for r in points if r['micro_precision']>=.6]
+    eligible=points if args.min_precision is None else [r for r in points if r['micro_precision']>=args.min_precision]
     selected=max(eligible or points,key=lambda x:x['macro_f1'])
     receipt={'split':args.split,'images':len(records),'matching_iou':.5,'imgsz':640,
-             'selection':'Validation macro F1 among micro precision >= 0.6; maximum macro F1 fallback if none eligible' if args.split=='val' else 'Frozen validation threshold; no test tuning',
+             'selection':('Validation maximum macro F1; precision/recall tradeoff retained' if args.min_precision is None else f'Validation macro F1 among micro precision >= {args.min_precision}; macro F1 fallback') if args.split=='val' else 'Frozen validation threshold; no test tuning',
              'operating_points':points,'selected':selected,'checkpoint':args.checkpoint}
     if args.with_ap:
         # AP와 고정 표시 점수 지표를 구분해 기록하는 구성.
@@ -82,6 +83,8 @@ def main():
                           project=str(BASE/'models/improvement/evaluation'),
                           name=out.name+'_'+args.split,exist_ok=False,verbose=False)
         receipt['ap_metrics']={k:float(v) for k,v in metrics.results_dict.items()}
+        receipt['per_class_map50']={NAMES[int(category)]:float(value)
+                                    for category,value in zip(metrics.box.ap_class_index,metrics.box.ap50)}
         receipt['per_class_map50_95']={NAMES[i]:float(value) for i,value in enumerate(metrics.box.maps)}
     result_file.write_text(json.dumps(receipt,indent=2),encoding='utf-8')
     print(json.dumps({'split':args.split,'selected':selected}),flush=True)

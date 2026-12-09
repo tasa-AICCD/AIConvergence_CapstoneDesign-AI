@@ -49,7 +49,7 @@ def main():
 
     def record(trainer):
         """학습 진행과 검증 수치를 외부 조회용 JSON에 기록하는 기능."""
-        status={'completed_epochs':trainer.epoch+1,'planned_epochs':args.epochs,
+        status={'completed_epochs':min(trainer.epoch+1,args.epochs),'planned_epochs':args.epochs,
                 'metrics':{k:float(v) for k,v in trainer.metrics.items()}}
         (report/'status.json').write_text(json.dumps(status,indent=2),encoding='utf-8')
 
