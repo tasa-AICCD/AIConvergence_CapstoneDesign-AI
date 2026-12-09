@@ -1,0 +1,161 @@
+{
+  "scope": "Development validation after near-scene filtering; not independent test performance",
+  "completed_epochs": 11,
+  "planned_epochs": 30,
+  "patience": 5,
+  "best_epoch_by_training_fitness": 6,
+  "checkpoint": "models/improvement/rdd_guarded_continuation_v3_lowbias/weights/best.pt",
+  "checkpoint_sha256": "e3d551207605b292bf8d1e0d95ffe2f49c626f102b4d4cd1fd70acfa7cd948b6",
+  "previous_checkpoint_preserved": true,
+  "split_lists_unchanged_during_training": true,
+  "validation_images": 1261,
+  "fixed_confidence": 0.2,
+  "baseline": {
+    "ap_metrics": {
+      "metrics/precision(B)": 0.36271978103647307,
+      "metrics/recall(B)": 0.3814846730715832,
+      "metrics/mAP50(B)": 0.3156161830956925,
+      "metrics/mAP50-95(B)": 0.1090350881504624,
+      "fitness": 0.1090350881504624
+    },
+    "fixed_point": {
+      "threshold": 0.2,
+      "classes": {
+        "pothole": {
+          "threshold": 0.2,
+          "tp": 134,
+          "fp": 159,
+          "fn": 285,
+          "negative_images": 1029,
+          "false_positive_negative_images": 16,
+          "precision": 0.45733788395904434,
+          "recall": 0.3198090692124105,
+          "f1": 0.37640449438202245,
+          "f2": 0.340274250888776
+        },
+        "longitudinal_crack": {
+          "threshold": 0.2,
+          "tp": 60,
+          "fp": 74,
+          "fn": 260,
+          "negative_images": 1029,
+          "false_positive_negative_images": 29,
+          "precision": 0.44776119402985076,
+          "recall": 0.1875,
+          "f1": 0.26431718061674014,
+          "f2": 0.21216407355021216
+        },
+        "transverse_crack": {
+          "threshold": 0.2,
+          "tp": 21,
+          "fp": 74,
+          "fn": 26,
+          "negative_images": 1231,
+          "false_positive_negative_images": 38,
+          "precision": 0.22105263157894736,
+          "recall": 0.44680851063829785,
+          "f1": 0.2957746478873239,
+          "f2": 0.37102473498233207
+        },
+        "alligator_crack": {
+          "threshold": 0.2,
+          "tp": 114,
+          "fp": 109,
+          "fn": 132,
+          "negative_images": 1046,
+          "false_positive_negative_images": 26,
+          "precision": 0.5112107623318386,
+          "recall": 0.4634146341463415,
+          "f1": 0.48614072494669514,
+          "f2": 0.47224523612261815
+        }
+      },
+      "micro_precision": 0.44161073825503355,
+      "micro_recall": 0.3187984496124031,
+      "macro_f1": 0.3556592619581954,
+      "micro_f1": 0.3702870005627462
+    }
+  },
+  "candidate": {
+    "ap_metrics": {
+      "metrics/precision(B)": 0.3343545672995104,
+      "metrics/recall(B)": 0.3549524585646793,
+      "metrics/mAP50(B)": 0.3015923298233168,
+      "metrics/mAP50-95(B)": 0.11804538114203315,
+      "fitness": 0.11804538114203315
+    },
+    "fixed_point": {
+      "threshold": 0.2,
+      "classes": {
+        "pothole": {
+          "threshold": 0.2,
+          "tp": 119,
+          "fp": 150,
+          "fn": 300,
+          "negative_images": 1029,
+          "false_positive_negative_images": 21,
+          "precision": 0.4423791821561338,
+          "recall": 0.2840095465393795,
+          "f1": 0.3459302325581395,
+          "f2": 0.30591259640102825
+        },
+        "longitudinal_crack": {
+          "threshold": 0.2,
+          "tp": 70,
+          "fp": 104,
+          "fn": 250,
+          "negative_images": 1029,
+          "false_positive_negative_images": 41,
+          "precision": 0.40229885057471265,
+          "recall": 0.21875,
+          "f1": 0.2834008097165992,
+          "f2": 0.24071526822558462
+        },
+        "transverse_crack": {
+          "threshold": 0.2,
+          "tp": 20,
+          "fp": 69,
+          "fn": 27,
+          "negative_images": 1231,
+          "false_positive_negative_images": 44,
+          "precision": 0.2247191011235955,
+          "recall": 0.425531914893617,
+          "f1": 0.2941176470588235,
+          "f2": 0.36101083032490977
+        },
+        "alligator_crack": {
+          "threshold": 0.2,
+          "tp": 124,
+          "fp": 138,
+          "fn": 122,
+          "negative_images": 1046,
+          "false_positive_negative_images": 34,
+          "precision": 0.4732824427480916,
+          "recall": 0.5040650406504065,
+          "f1": 0.4881889763779527,
+          "f2": 0.4975922953451044
+        }
+      },
+      "micro_precision": 0.4193954659949622,
+      "micro_recall": 0.3226744186046512,
+      "macro_f1": 0.3529094164278787,
+      "micro_f1": 0.3647316538882804
+    }
+  },
+  "validation_fitness_improved": true,
+  "last_five_epochs_train_loss_decreased": true,
+  "last_five_epochs_val_loss_increased": true,
+  "late_loss_divergence_flag": true,
+  "early_stopping_triggered": true,
+  "overall_deployment_improvement_accepted": false,
+  "deployment_decision": "Keep current model: primary validation AP improved slightly but mAP50, precision and F1 decreased. No broad performance gain established.",
+  "test_evaluated": false,
+  "web_model_changed": false,
+  "limitations": [
+    "Warm-start model previously saw the unfiltered training data. Filtering cannot erase prior exposure.",
+    "Perceptual hash and local frame buffers cannot certify independent roads.",
+    "Validation is a development benchmark, not a newly independent final evaluation.",
+    "No source photographs or labels were edited or deleted.",
+    "No generalization or absence-of-overfitting guarantee from a best checkpoint or loss curves."
+  ]
+}

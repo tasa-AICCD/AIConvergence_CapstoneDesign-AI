@@ -130,5 +130,12 @@
     "Transverse crack training data is scarce. Fixed .2 threshold prioritizes missed-defect reduction; precision remains low.",
     "Capture-mask rule is a heuristic and can select the wrong profile.",
     "User-reported photo is an unannotated qualitative check only, not accuracy evidence."
-  ]
+  ],
+  "additional_integrity_finding": {
+    "cross_split_similar_scene_candidates": 68,
+    "train_val": 26,
+    "train_test": 39,
+    "val_test": 3,
+    "interpretation": "Historical split metrics are not independently verified road-level generalization. See CONTINUATION_AUDIT.txt."
+  }
 }

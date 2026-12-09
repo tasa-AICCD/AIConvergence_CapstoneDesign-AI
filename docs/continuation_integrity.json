@@ -1,0 +1,46 @@
+{
+  "unique_images": {
+    "train": 7337,
+    "val": 1442,
+    "test": 1284
+  },
+  "training_entries": 8473,
+  "class_boxes": {
+    "train": {
+      "0": 2282,
+      "1": 1751,
+      "3": 1514,
+      "2": 358
+    },
+    "val": {
+      "3": 281,
+      "1": 382,
+      "0": 454,
+      "2": 54
+    },
+    "test": {
+      "3": 288,
+      "1": 282,
+      "0": 469,
+      "2": 40
+    }
+  },
+  "label_problems": [],
+  "cross_split_exact_duplicates": {
+    "sha256": [],
+    "pixel_sha256": []
+  },
+  "sequence_groups_overlapping": [],
+  "phash_candidates": 68,
+  "phash_pairs_by_split": {
+    "train-val": 26,
+    "train-test": 39,
+    "val-test": 3
+  },
+  "limitations": [
+    "Hash candidates require visual review; different views of the same road may not match.",
+    "GPS or verified road identities unavailable.",
+    "XML agreement verifies conversion, not human annotation completeness or correctness.",
+    "Held-out test used only for integrity checks, not error-driven model selection."
+  ]
+}
