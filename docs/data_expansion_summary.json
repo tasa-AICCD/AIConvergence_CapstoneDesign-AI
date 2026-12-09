@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-10",
+  "stage": "Data reinforcement and external Korean evaluation intake preparation",
+  "japan_download_completed": true,
+  "new_japan_labeled_images": 10505,
+  "source_invalid_images_excluded": 1,
+  "unique_training_candidates": 17296,
+  "development_validation_images": 1261,
+  "class_boxes_before": {
+    "0": 2151,
+    "1": 1608,
+    "2": 315,
+    "3": 1425
+  },
+  "class_boxes_after": {
+    "0": 4394,
+    "1": 5656,
+    "3": 7621,
+    "2": 4294
+  },
+  "new_korean_photos": 0,
+  "independent_korean_test_frozen": false,
+  "korean_source_access": "Authenticated AIHub download and actual source files required",
+  "korean_metadata_overlap": {
+    "rows_screened": 40480,
+    "within_1km": 39984,
+    "reference_photos": 19510,
+    "interpretation": "Provider coordinate screening, not independently verified road identities"
+  },
+  "holdout_guard_unit_tests_passed": 11,
+  "new_model_training_executed": false,
+  "web_model_changed": false,
+  "pending_user_file": "VL_Vehicle.zip and lightweight sample from AIHub 71554, or existing local directory path",
+  "published_backup_excludes": [
+    "data acquisition and preprocessing helpers",
+    "photos and annotations",
+    "weights",
+    "private configurations"
+  ]
+}

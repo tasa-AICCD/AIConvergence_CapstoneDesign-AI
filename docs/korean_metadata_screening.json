@@ -1,0 +1,26 @@
+{
+  "source": "Previously acquired Other.zip metadata and G_A_F_01 manifest.csv",
+  "prior_source_points": 19510,
+  "prior_source_scope": "All acquired G_A_F_01 photos, not only current training split",
+  "candidate_packages": {
+    "G_A_V_02": {
+      "metadata_rows": 28514,
+      "within_1km_of_prior_acquired_source": 28181,
+      "beyond_1km_metadata_candidates": 333
+    },
+    "G_A_V_04": {
+      "metadata_rows": 11966,
+      "within_1km_of_prior_acquired_source": 11803,
+      "beyond_1km_metadata_candidates": 163
+    }
+  },
+  "actual_new_photos_acquired": 0,
+  "verified_road_ids": 0,
+  "independent_test_frozen": false,
+  "limitations": [
+    "Provider coordinates have not been independently verified.",
+    "Distance >=1km does not establish a separate road corridor.",
+    "Candidate filename membership in downloadable train/validation splits not verified.",
+    "Vertical-domain metadata does not establish validity for general phone photos."
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "previous_unique_train_images": 6791,
+  "added_unique_train_images": 10505,
+  "combined_unique_train_images": 17296,
+  "old_rare_oversampling_removed": true,
+  "validation_images": 1261,
+  "validation_and_historical_test_lists_unchanged": true,
+  "validation_scope": "Existing development benchmark only; historical test remains non-independent and is not evaluated.",
+  "list_sha256": {
+    "train": "f2aa32e578b9b6aaf1674d95edc4a24d9072b42da80ee8d5f5f295e0c29750c7",
+    "val": "e4b85c7542078ddb4827327a486b5cc2842685ce1ead59efc52ba34d01e9873a",
+    "test": "0b1edcf7e044a990a4e85c34ea166f93593e5b6f94e6de489e3aa66fcebcd037"
+  },
+  "independent_korean_test_ready": false,
+  "training_executed": false
+}

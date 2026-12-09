@@ -1,0 +1,33 @@
+{
+  "source": "https://figshare.com/articles/dataset/21431547",
+  "country": "Japan",
+  "raw_labeled_training_images": 10506,
+  "decoded_labeled_images": 10505,
+  "source_failures": 1,
+  "accepted_training_only_images": 10505,
+  "quarantine_counts": {},
+  "source_target_boxes": {
+    "3": 6196,
+    "0": 2243,
+    "2": 3979,
+    "1": 4048
+  },
+  "accepted_target_boxes": {
+    "3": 6196,
+    "0": 2243,
+    "2": 3979,
+    "1": 4048
+  },
+  "exif_gps_images": 0,
+  "independent_korean_test_images": 0,
+  "training_executed": false,
+  "notes": [
+    "Only official annotated train photographs used; official unlabeled test excluded.",
+    "No Japan images assigned to validation or final test. Frame number is not a verified road ID.",
+    "Exact/pixel overlap checked against prior RDD corpus and the reported qualitative case.",
+    "pHash <=4 against prior RDD validation/test and qualitative case is conservatively quarantined, not asserted duplication.",
+    "Japan data adds non-Korean training variety; it does not validate Korean deployment quality."
+  ],
+  "archive_bytes": 1072598857,
+  "archive_sha256": "76efe7acb4642da283891611670dac7e8866a1b1dd145b8a1540fd440b1328f7"
+}

@@ -1,0 +1,26 @@
+{
+  "unique_train_images": 17296,
+  "actual_class_boxes": {
+    "0": 4394,
+    "1": 5656,
+    "3": 7621,
+    "2": 4294
+  },
+  "positive_images_per_class": {
+    "0": 2453,
+    "1": 3994,
+    "3": 5934,
+    "2": 2492
+  },
+  "no_target_box_images": 6612,
+  "extracted_image_sha256_checks_passed": 10505,
+  "label_format_checks_passed": 17296,
+  "development_validation_list_unchanged": true,
+  "historical_test_list_unchanged": true,
+  "preview_scope": "12 provider-annotation examples inspected, not all-image manual relabeling",
+  "new_korean_photos": 0,
+  "independent_test_frozen": false,
+  "training_executed": false,
+  "web_model_changed": false,
+  "source_invalid_images_excluded": 1
+}
