@@ -1,0 +1,18 @@
+# AI 전용 빌드에 필요한 파일만 전송하는 허용 목록.
+**
+!Dockerfile.api
+!requirements-server.txt
+!requirements-detection.txt
+!src/
+!src/traffic_data/
+!src/traffic_data/__init__.py
+!src/traffic_data/api.py
+!src/traffic_data/photo_api.py
+!src/traffic_data/detection.py
+!scripts/
+!scripts/run_api.py
+!models/
+!models/pothole_spatial/
+!models/pothole_spatial/baseline_serial/
+!models/pothole_spatial/baseline_serial/weights/
+!models/pothole_spatial/baseline_serial/weights/best.pt

@@ -1,0 +1,22 @@
+# 한글 폴더명에서도 동일한 프로젝트 이름 사용.
+name: traffic-road-ai
+
+services:
+  traffic-ai:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    # 다른 학교 PC에서 호출할 수 있도록 호스트 8770 포트 연결.
+    ports:
+      - "${AI_BIND_ADDRESS:-0.0.0.0}:${AI_PORT:-8770}:8770"
+    environment:
+      # 별도 출처 프론트 사용 시 실제 주소 지정, 같은 출처 프록시는 생략 가능.
+      PHOTO_API_CORS_ORIGINS: "${PHOTO_API_CORS_ORIGINS:-}"
+    read_only: true
+    tmpfs:
+      - /tmp:size=512m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    init: true

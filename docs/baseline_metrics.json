@@ -1,0 +1,21 @@
+{
+  "scope": "성능 개선 전 기준 실험. 기존 실행 결과이며 새 실험이 아님.",
+  "test_images": 2126,
+  "test": {
+    "YOLO11n": {
+      "metrics/precision(B)": 0.560162260581194,
+      "metrics/recall(B)": 0.4801762114537445,
+      "metrics/mAP50(B)": 0.48717334866065815,
+      "metrics/mAP50-95(B)": 0.22451174689821748,
+      "fitness": 0.22451174689821748
+    },
+    "RT-DETR-L": {
+      "metrics/precision(B)": 0.2358561767354008,
+      "metrics/recall(B)": 0.35462555066079293,
+      "metrics/mAP50(B)": 0.17330262684323103,
+      "metrics/mAP50-95(B)": 0.07828567772451576,
+      "fitness": 0.07828567772451576
+    }
+  },
+  "checkpoint_sha256": "3e74c5e0088b809d38bdec4224c9aefaae6cb2b02cdd7105179dfa454e44dbbd"
+}

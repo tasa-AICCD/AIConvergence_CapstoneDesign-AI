@@ -1,0 +1,4 @@
+-r requirements-server.txt
+ultralytics==8.4.230
+torch==2.14.1
+torchvision==0.29.1

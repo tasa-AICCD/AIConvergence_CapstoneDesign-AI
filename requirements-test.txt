@@ -1,0 +1,2 @@
+-r requirements-server.txt
+httpx==0.29.0

@@ -1,0 +1,31 @@
+# 사진 AI API와 학습된 YOLO11n을 묶는 CPU 추론 이미지.
+FROM python:3.12-slim
+
+# 비관리자·읽기 전용 실행에서 임시 캐시를 /tmp로 모으는 설정.
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
+    YOLO_CONFIG_DIR=/tmp/ultralytics MPLCONFIGDIR=/tmp/matplotlib \
+    YOLO_AUTOINSTALL=false HOME=/tmp
+WORKDIR /app
+
+# OpenCV와 PyTorch CPU 추론에 필요한 시스템 라이브러리.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libgl1 libglib2.0-0 libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements-server.txt requirements-detection.txt ./
+# GPU 드라이버 연결 없이 실행 가능한 공식 CPU 패키지 설치.
+RUN pip install --no-cache-dir torch==2.14.1 torchvision==0.29.1 \
+    --index-url https://download.pytorch.org/whl/cpu \
+    && pip install --no-cache-dir -r requirements-detection.txt
+
+# 사진 추론에 필요한 코드·가중치만 포함.
+COPY src/traffic_data/__init__.py src/traffic_data/api.py src/traffic_data/photo_api.py src/traffic_data/detection.py ./src/traffic_data/
+COPY scripts/run_api.py ./scripts/run_api.py
+COPY models/pothole_spatial/baseline_serial/weights/best.pt ./models/pothole_spatial/baseline_serial/weights/best.pt
+
+USER 10001:10001
+EXPOSE 8770
+# 서버 응답과 가중치 파일 존재 여부 확인. 실제 추론 검사는 별도 요청으로 진행.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+    CMD python -c "import json,urllib.request; r=json.load(urllib.request.urlopen('http://127.0.0.1:8770/api/health',timeout=3)); assert r['model_available']" || exit 1
+CMD ["python", "scripts/run_api.py", "--host", "0.0.0.0", "--port", "8770"]

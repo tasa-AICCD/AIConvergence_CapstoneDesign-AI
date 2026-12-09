@@ -1,0 +1,13 @@
+# AI Compose와 함께 로드해 프론트와 모델 서버를 같은 네트워크로 연결.
+services:
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "${FRONTEND_BIND_ADDRESS:-0.0.0.0}:${FRONTEND_PORT:-3000}:80"
+    environment:
+      # Nginx에서 /api 경로를 유지하며 AI 서비스로 전달하는 설정.
+      AI_API_UPSTREAM: http://traffic-ai:8770
+    depends_on:
+      traffic-ai:
+        condition: service_healthy

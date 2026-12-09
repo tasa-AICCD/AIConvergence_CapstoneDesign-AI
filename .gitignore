@@ -1,0 +1,29 @@
+# 데이터 담당 코드와 전달 자료는 별도 인수·검증 흐름으로 관리.
+scripts/audit_road_images.py
+scripts/preview_road_annotations.py
+scripts/prepare_pothole_full.py
+scripts/prepare_pothole_pilot.py
+requirements-preprocessing.txt
+reports/road_images/preprocessing_summary.json
+
+# 원본·변환 데이터, 가중치, 로컬 환경과 실행 결과 제외.
+data/
+models/
+reports/
+frontend/
+delivery/
+.tools/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.pt
+*.pth
+*.onnx
+*.zip
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db

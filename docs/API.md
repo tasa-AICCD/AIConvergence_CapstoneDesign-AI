@@ -1,0 +1,85 @@
+# AI API 연결 규격
+
+AI 추론·API와 별도 프론트의 Docker 연결을 검증했다. 이 문서는 요청·응답 규격을 설명한다. 저장소에는 가중치와 프론트 소스가 포함되지 않으므로 실행 전 README의 준비 사항을 확인한다.
+
+## 실행 파일
+
+| 파일 | 기능 |
+| --- | --- |
+| `scripts/run_api.py` | AI 전용 서버 실행 |
+| `src/traffic_data/api.py` | 서버 구성·상태 조회·허용 프론트 주소 설정 |
+| `src/traffic_data/photo_api.py` | 사진 요청 수신·용량 검사·추론 작업 전달 |
+| `src/traffic_data/detection.py` | 사진 전처리·YOLO11n 추론·응답 생성 |
+| `models/pothole_spatial/baseline_serial/weights/best.pt` | 선택한 학습 가중치 |
+| `requirements-detection.txt` | API·추론 패키지 목록 |
+
+AI 전용 서버는 기존 모사 사례 파일 없이 실행한다. 모델 파일과 추론 의존성은 별도로 필요하다.
+
+## 실행 방법
+
+프로젝트 루트 PowerShell에서 실행한다. 아래 프론트 주소는 예시이며 실제 담당자의 개발 서버 주소로 바꾼다.
+
+```powershell
+& .venv/Scripts/python.exe scripts/run_api.py --port 8770 --frontend-origin http://localhost:5173
+```
+
+- API 주소 `http://127.0.0.1:8770`
+- 서버 상태 `GET /api/health`
+- API 명세 화면 `/docs`
+- 사진 분석 `POST /api/detect`
+
+`localhost`와 `127.0.0.1`은 브라우저 출처가 다르다. 프론트 주소가 둘 다 필요하면 `--frontend-origin`을 반복 지정한다. 주소를 생략하면 별도 CORS 허용 목록 없이 같은 출처 요청으로 사용한다. 다른 PC에서 연결할 때는 AI 실행 PC의 주소를 사용하고 `--host 0.0.0.0`을 명시한다. 기본값은 해당 PC에서만 접근 가능한 `127.0.0.1`이다.
+
+## 요청 규격
+
+- 요청 본문은 JPG·PNG 파일의 원본 바이트.
+- `Content-Type`은 `image/jpeg` 또는 `image/png`.
+- 선택 쿼리 `location`은 최대 100자.
+- 용량 제한 10MB, 해상도 제한 2,400만 화소.
+- 현재 인터페이스는 FormData·멀티파트가 아닌 파일 바이트 전송 방식.
+
+```javascript
+// file은 파일 입력에서 선택한 File 객체.
+const query = new URLSearchParams({ location: locationText.trim() });
+const response = await fetch(`http://127.0.0.1:8770/api/detect?${query}`, {
+  method: 'POST',
+  headers: { 'Content-Type': file.type || 'application/octet-stream' },
+  body: file,
+});
+const result = await response.json();
+if (!response.ok) {
+  throw new Error(typeof result.detail === 'string' ? result.detail : '입력값 확인 필요');
+}
+```
+
+## 응답 규격
+
+| 필드 | 내용 |
+| --- | --- |
+| `model` | `YOLO11n` |
+| `threshold` | 표시 기준 점수 `0.25` |
+| `image_data_url` | 회전·크기 보정 후 JPEG 이미지의 data URL |
+| `width`, `height` | 응답 이미지의 픽셀 크기 |
+| `detections` | 탐지 객체 배열, 미탐지 시 빈 배열 |
+| `detections[].label` | `아스팔트 도로파임` |
+| `detections[].score` | 0~1 탐지 점수 |
+| `detections[].box` | `[x1, y1, x2, y2]` 픽셀 좌표 |
+| `location`, `location_status` | 사용자 입력 위치와 상태 |
+| `summary` | 탐지 결과 요약 |
+| `driver_guidance` | 운전자 확인 안내 |
+| `inspection_guidance` | 현장 점검 후보 안내 |
+| `interpretation` | 모델 적용 범위와 점수 해석 |
+
+박스 좌표는 업로드 원본이 아닌 **응답의 `image_data_url` 이미지 기준**이다. EXIF 회전 후 긴 변을 최대 2048픽셀로 줄여 이미지와 좌표를 함께 반환한다. 프론트 캔버스의 내부 크기를 `width`·`height`에 맞추고 해당 이미지 위에 박스를 그리면 된다. 화면만 축소할 때는 CSS 크기를 조정한다. 점수는 화면에서 필요에 따라 100을 곱해 표시한다.
+
+## 예외와 적용 범위
+
+| 응답 코드 | 상황 |
+| --- | --- |
+| 200 | 분석 완료, 탐지 0개도 정상 응답 |
+| 413 | 파일 용량 또는 사진 해상도 초과 |
+| 422 | 빈 본문·해독 불가능한 사진·잘못된 쿼리 |
+| 503 | 모델 파일 없음 또는 추론 실행 오류 |
+
+위치는 사용자 입력을 그대로 연결하는 단계다. 지도 조회와 좌표 변환은 별도 연결 대상이다. 현재 모델은 특수 촬영 사진의 도로파임 1종에 한정되며 탐지 0개를 정상 도로 판정으로 해석하지 않는다. 사진과 위치는 업로드 파일로 저장하지 않고 요청 단위로 처리한다. 모델은 첫 요청에서 로드하고 이후 재사용하며, 동시 추론은 잠금으로 순차 처리한다.
+
