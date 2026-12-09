@@ -21,7 +21,10 @@ RUN pip install --no-cache-dir torch==2.14.1 torchvision==0.29.1 \
 # 사진 추론에 필요한 코드·가중치만 포함.
 COPY src/traffic_data/__init__.py src/traffic_data/api.py src/traffic_data/photo_api.py src/traffic_data/detection.py ./src/traffic_data/
 COPY scripts/run_api.py ./scripts/run_api.py
-COPY models/pothole_spatial/baseline_serial/weights/best.pt ./models/pothole_spatial/baseline_serial/weights/best.pt
+# 검증된 가중치를 빌드 인수로 선택하고 컨테이너 내부 경로는 고정.
+ARG MODEL_WEIGHTS=models/pothole_spatial/baseline_serial/weights/best.pt
+COPY ${MODEL_WEIGHTS} ./models/service/best.pt
+ENV PHOTO_MODEL_PATH=models/service/best.pt
 
 USER 10001:10001
 EXPOSE 8770

@@ -1,2 +1,3 @@
 -r requirements-server.txt
 httpx==0.29.0
+numpy==2.5.3

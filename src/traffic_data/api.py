@@ -12,7 +12,7 @@ def create_app(frontend_origins=None):
     """명시한 프론트 주소의 교차 출처 요청을 허용하는 API 구성 기능."""
     if frontend_origins is None:
         frontend_origins = [value.strip() for value in os.getenv('PHOTO_API_CORS_ORIGINS', '').split(',') if value.strip()]
-    app = FastAPI(title='도로파임 AI API', version='1.0.0')
+    app = FastAPI(title='도로노면 결함 AI API', version='1.1.0')
     if frontend_origins:
         app.add_middleware(CORSMiddleware, allow_origins=frontend_origins,
                            allow_methods=['GET', 'POST'], allow_headers=['Content-Type'])
@@ -21,14 +21,14 @@ def create_app(frontend_origins=None):
     @app.get('/')
     def info():
         """AI API 경로와 연결 준비 상태 안내 기능."""
-        return {'service': '도로파임 AI API', 'docs': '/docs',
+        return {'service': '도로노면 결함 AI API', 'docs': '/docs',
                 'health': '/api/health', 'detection': '/api/detect'}
 
     @app.get('/api/health')
     def health():
         """서버 응답과 학습 모델 파일 존재 여부 확인 기능."""
         return {'status': 'ok', 'model': 'YOLO11n', 'model_available': CHECKPOINT.is_file(),
-                'target': '아스팔트 도로파임', 'version': '1.0.0'}
+                'target': os.getenv('PHOTO_MODEL_TARGET', '아스팔트 도로파임'), 'version': '1.1.0'}
 
     return app
 

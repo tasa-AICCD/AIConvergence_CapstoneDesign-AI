@@ -1,3 +1,37 @@
+# 4종 노면 결함 확장 — 개발 중
+
+이 브랜치는 `feat/ai-integration` 기준 백업에서 4종 라벨 지원, 판단 근거 응답과 개선 학습·평가 도구를 추가한 개발 브랜치다. 현재 추가 학습이 진행 중이며 서비스 모델 교체와 최종 성능 개선 완료를 의미하지 않는다.
+
+- 클래스: `0 pothole`, `1 longitudinal_crack`, `2 transverse_crack`, `3 alligator_crack`.
+- 데이터: RDD2022 공식 India·Czech 자료. 학습 7,337장 / 검증 1,442장 / 평가 1,284장.
+- 가로 균열 사진의 학습 노출을 늘린 반복 목록은 에포크당 8,473개 항목이며, 실제 고유 학습 사진은 7,337장이다. 검증·평가 목록은 유지한다.
+- 데이터 확보·전처리 코드는 담당자 별도 관리 대상으로 포함하지 않는다. 실행에는 준비된 이미지·YOLO 라벨·고정 분할 목록이 별도로 필요하다.
+- 기존 1종 모델과 4종 모델은 지원 유형이 다르므로 전체 mAP를 그대로 비교하지 않는다. 도로파임 비교는 같은 자료·같은 클래스 기준으로 별도 평가한다.
+
+## 추가 코드
+
+| 파일 | 기능 |
+| --- | --- |
+| `scripts/train_pothole_improvement.py` | 기존 가중치에서 별도 이름으로 추가 학습, 검증 최적 체크포인트 보존 |
+| `scripts/evaluate_pothole_settings.py` | 입력 크기·표시 점수별 도로파임 오탐·미탐 비교 |
+| `scripts/evaluate_damage_improvement.py` | 4종 유형별 검증, 표시 점수 선택, 고정 조건 최종 평가 |
+| `tests/test_detection_evaluation.py` | 중복 박스와 다른 클래스의 잘못된 매칭 방지 검사 |
+
+API의 `analysis_basis`에는 학습 대상·점수 기준·관측된 라벨과 박스·입력 해상도 주의·미탐지 해석을 제공한다. 모델 출력의 인과적 설명이나 파손 깊이·심각도 판단은 아니다. 프론트의 새 필드 표시 연결은 별도 작업이며, 기존 `detections` 구조는 유지한다.
+
+모델 선택은 서버 환경 변수 `PHOTO_MODEL_PATH`, 표시 점수는 `PHOTO_CONFIDENCE`, 상태 조회용 대상 설명은 `PHOTO_MODEL_TARGET`으로 설정한다. Docker는 `AI_MODEL_WEIGHTS`로 원본 가중치를 선택해 내부 `models/service/best.pt`에 포함한다. 기본 가중치와 점수는 아직 기준 모델 설정이다.
+
+```powershell
+& .venv/Scripts/python.exe -m pip install -r requirements-test.txt
+& .venv/Scripts/python.exe -m unittest discover -s tests -p 'test_detection*.py' -v
+```
+
+데이터 출처: [RDD2022 공식 저장소](https://github.com/sekilab/RoadDamageDetector), [공식 Figshare](https://figshare.com/articles/dataset/21431547), DOI `10.6084/m9.figshare.21431547.v1`. 데이터 원본과 가중치는 GitHub에 포함하지 않는다. 번호 그룹 분할은 실제 도로 구간·GPS 독립성을 보장하지 않는다.
+
+---
+
+## 기준 모델 구현 기록 — 첫 백업
+
 # AI 기반 교통사고 모사 데이터 분석 및 대응 안내 서비스 — AI
 
 팀 yANUs · 한서현, 권민주, 최보영

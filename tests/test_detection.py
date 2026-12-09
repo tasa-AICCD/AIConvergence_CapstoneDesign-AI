@@ -4,16 +4,41 @@ import sys
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
 from PIL import Image
 from traffic_data.detection import read_photo
+from traffic_data.detection import detect_photo
 from traffic_data.api import app, create_app
 
 
 class PhotoUploadTests(unittest.TestCase):
+    def test_crack_label_and_basis_follow_actual_model_class(self):
+        """확장 모델의 균열을 도로파임으로 오표시하지 않는 응답 계약 검사."""
+        class Values:
+            def __init__(self, values):
+                self.values=values
+            def cpu(self):
+                return self
+            def tolist(self):
+                return self.values
+        result=SimpleNamespace(names={0:'pothole',1:'longitudinal_crack',2:'transverse_crack',3:'alligator_crack'},
+            boxes=SimpleNamespace(xyxy=Values([[0,0,2,2]]),conf=Values([.8]),cls=Values([2])))
+        model=SimpleNamespace(predict=lambda **kwargs:[result])
+        modules={'torch':SimpleNamespace(cuda=SimpleNamespace(is_available=lambda:False)),
+                 'ultralytics':SimpleNamespace(YOLO=object)}
+        content=io.BytesIO()
+        Image.new('RGB',(4,4)).save(content,format='PNG')
+        with patch.dict(sys.modules,modules),patch('traffic_data.detection._model',model),patch('traffic_data.detection.CHECKPOINT') as checkpoint:
+            checkpoint.is_file.return_value=True
+            response=detect_photo(content.getvalue(),'')
+        self.assertEqual(response['detections'][0]['label'],'가로 균열')
+        self.assertEqual(len(response['analysis_basis']['supported_types']),4)
+        self.assertEqual(response['analysis_basis']['evidence'],response['detections'])
+
     def test_invalid_photo_rejected(self):
         with self.assertRaises(HTTPException) as error:
             read_photo(b'not an image')

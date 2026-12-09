@@ -16,3 +16,7 @@
 !models/pothole_spatial/baseline_serial/
 !models/pothole_spatial/baseline_serial/weights/
 !models/pothole_spatial/baseline_serial/weights/best.pt
+!models/improvement/
+!models/improvement/*/
+!models/improvement/*/weights/
+!models/improvement/*/weights/best.pt

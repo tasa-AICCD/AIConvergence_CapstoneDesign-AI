@@ -6,12 +6,16 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.api
+      args:
+        MODEL_WEIGHTS: "${AI_MODEL_WEIGHTS:-models/pothole_spatial/baseline_serial/weights/best.pt}"
     # 다른 학교 PC에서 호출할 수 있도록 호스트 8770 포트 연결.
     ports:
       - "${AI_BIND_ADDRESS:-0.0.0.0}:${AI_PORT:-8770}:8770"
     environment:
       # 별도 출처 프론트 사용 시 실제 주소 지정, 같은 출처 프록시는 생략 가능.
       PHOTO_API_CORS_ORIGINS: "${PHOTO_API_CORS_ORIGINS:-}"
+      PHOTO_CONFIDENCE: "${PHOTO_CONFIDENCE:-0.25}"
+      PHOTO_MODEL_TARGET: "${PHOTO_MODEL_TARGET:-아스팔트 도로파임}"
     read_only: true
     tmpfs:
       - /tmp:size=512m,mode=1777

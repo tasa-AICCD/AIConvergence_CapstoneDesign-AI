@@ -1,6 +1,6 @@
 # AI API 연결 규격
 
-AI 추론·API와 별도 프론트의 Docker 연결을 검증했다. 이 문서는 요청·응답 규격을 설명한다. 저장소에는 가중치와 프론트 소스가 포함되지 않으므로 실행 전 README의 준비 사항을 확인한다.
+이 문서는 API 요청·응답 규격을 설명한다. 새 판단 근거 필드는 개발 코드에 추가했으며 실제 배포 모델과 버전은 실행 서버에서 확인한다.
 
 ## 실행 파일
 
@@ -13,7 +13,7 @@ AI 추론·API와 별도 프론트의 Docker 연결을 검증했다. 이 문서�
 | `models/pothole_spatial/baseline_serial/weights/best.pt` | 선택한 학습 가중치 |
 | `requirements-detection.txt` | API·추론 패키지 목록 |
 
-AI 전용 서버는 기존 모사 사례 파일 없이 실행한다. 모델 파일과 추론 의존성은 별도로 필요하다.
+AI 서버는 별도 가중치가 필요하며 프론트 소스와 데이터 전처리 코드는 포함하지 않는다.
 
 ## 실행 방법
 
@@ -69,6 +69,11 @@ if (!response.ok) {
 | `driver_guidance` | 운전자 확인 안내 |
 | `inspection_guidance` | 현장 점검 후보 안내 |
 | `interpretation` | 모델 적용 범위와 점수 해석 |
+| `analysis_basis` | 학습 대상·표시 기준·모델 입력 크기·탐지 근거·미탐지 해석 |
+
+성능 개선 코드의 `analysis_basis`에는 `supported_types`, `score_threshold`, `model_input_size`, `detected_count`, `evidence`, `decision`, `limitations`가 포함된다. `evidence`는 실제 탐지 라벨·박스·점수이며 파손 원인이나 심각도 설명은 아니다. 미탐지 때도 학습 대상과 표시 기준, 정상 판정이 아니라는 해석을 표시할 수 있다. 현재 프론트의 판단 근거 영역은 이 신규 필드를 아직 읽지 않으므로 담당자가 표시를 연결해야 한다. 신규 코드 배포 여부는 개선 결과 기록을 확인한다.
+
+서버 환경 변수 `PHOTO_MODEL_PATH`는 별도 모델 경로, `PHOTO_CONFIDENCE`는 검증 후 선택한 표시 점수다. 생략하면 기존 가중치와 0.25를 유지한다. Docker에서는 `AI_MODEL_WEIGHTS` 빌드 인수로 포함할 가중치를 지정하고 컨테이너 내부는 `models/service/best.pt`를 사용한다. 모델 교체와 점수 변경은 검증 결과를 확인한 뒤 적용한다.
 
 박스 좌표는 업로드 원본이 아닌 **응답의 `image_data_url` 이미지 기준**이다. EXIF 회전 후 긴 변을 최대 2048픽셀로 줄여 이미지와 좌표를 함께 반환한다. 프론트 캔버스의 내부 크기를 `width`·`height`에 맞추고 해당 이미지 위에 박스를 그리면 된다. 화면만 축소할 때는 CSS 크기를 조정한다. 점수는 화면에서 필요에 따라 100을 곱해 표시한다.
 
